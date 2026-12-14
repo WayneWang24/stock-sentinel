@@ -68,9 +68,17 @@
     <button class="navtab" data-tab="doctor">个股诊断</button>
     <button class="navtab" data-tab="sector">板块行情</button>
     <button class="navtab" data-tab="plan">交易系统</button>
+    <button class="navtab" data-tab="themes">题材与龙头</button>
   </div>
 
   <div id="err" class="err" style="display:none"></div>
+
+  <div class="tab" id="tab-themes">
+    <div style="margin-bottom:10px;text-align:right">
+      <a href="./themes.html" target="_blank" rel="noopener" style="color:#93c5fd">在新窗口打开题材与龙头 ↗</a>
+    </div>
+    <iframe id="themesFrame" title="题材与龙头" style="display:block;width:100%;height:78vh;min-height:360px;border:0"></iframe>
+  </div>
 
   <div class="tab" id="tab-doctor">
   <!-- 个股诊断 · 买卖点评价 -->
@@ -1263,7 +1271,7 @@ $("#sync").addEventListener("click",async()=>{const btn=$("#sync"); btn.disabled
   catch(x){ showErr("同步失败："+x.message); } finally{ btn.disabled=false; } });
 
 // ===== 子页面(标签)切换 + hash 路由 + 按需加载 =====
-const TABS=["team","doctor","sector","plan"];
+const TABS=["team","doctor","sector","plan","themes"];
 const TAB_LOADED={};
 async function activateTab(name){
   if(!TABS.includes(name)) name="team";
@@ -1277,6 +1285,21 @@ async function activateTab(name){
       else if(name==="doctor"){ await loadTracking(); }
       else if(name==="sector"){ await loadSector(); await renderPlanFocus().catch(()=>{}); await loadCmp().catch(()=>{}); await loadRadar().catch(()=>{}); }
       else if(name==="plan"){ await loadPlan(); }
+      else if(name==="themes"){
+        const frame=document.getElementById("themesFrame");
+        frame.onload=()=>{
+          const body=frame.contentDocument?.body;
+          if(!body) return;
+          const resize=()=>{
+            if(!frame.clientWidth) return;
+            const height=body.offsetHeight;
+            if(height && height!==frame.clientHeight) frame.style.height=height+"px";
+          };
+          resize();
+          if(window.ResizeObserver) new ResizeObserver(resize).observe(body);
+        };
+        frame.src="./themes.html";
+      }
     }catch(x){ TAB_LOADED[name]=false; showErr("加载失败："+x.message); }
   }
   setTimeout(()=>{ try{ Object.keys(charts).forEach(k=>charts[k]&&charts[k].resize()); }catch(e){} }, 80);
